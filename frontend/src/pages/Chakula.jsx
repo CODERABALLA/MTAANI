@@ -1,13 +1,21 @@
 import { useState } from 'react'
 import ListingCard from '../components/ListingCard'
 import { listings } from '../data/listings'
+import ListingForm from '../components/ListingForm'
 
 function Chakula() {
   const [search, setSearch] = useState('')
 const [category, setCategory] = useState('All')
+const [items, setItems] = useState(listings)
+const [showForm, setShowForm] = useState(false)
+
+const addListing = (newListing) => {
+  setItems((prevItems) => [...prevItems, newListing])
+}
+
 const query = search.toLowerCase().trim()
 
-const visibleListings = listings.filter((listing) => {
+const visibleListings = items.filter((listing) => {
 
   const matchesSearch =
     listing.title.toLowerCase().includes(query) ||
@@ -20,12 +28,24 @@ const visibleListings = listings.filter((listing) => {
   return matchesSearch && matchesCategory
 
 })
+
   return (
     <section>
       <h1>Chakula Rescue</h1>
       <p className="tagline">
         Discounted food from kibandas and restaurants near you, before it goes to waste.
       </p>
+
+       <button
+    className="btn"
+    onClick={() => setShowForm(!showForm)}
+  >
+    {showForm ? 'Close Form' : 'Post a Listing'}
+  </button>
+
+    {showForm && (
+    <ListingForm onAdd={addListing} />
+  )}
 
       <div className="toolbar">
 
