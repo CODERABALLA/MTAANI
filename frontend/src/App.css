@@ -214,3 +214,37 @@
 .service-cta { color: var(--primary); font-weight: 600; }
 
 .footer { text-align: center; padding: 2rem; color: var(--muted); }
+
+.listing-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 16px; padding: 1.25rem;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.listing-card:hover { transform: translateY(-4px); box-shadow: 0 10px 24px rgba(0, 0, 0, 0.12); }
+.listing-top { display: flex; justify-content: space-between; align-items: center; }
+.badge { background: var(--bg); border: 1px solid var(--border); border-radius: 999px; padding: 0.15rem 0.7rem; font-size: 0.8rem; }
+.discount { color: var(--primary); font-weight: 700; }
+.vendor, .meta { color: var(--muted); margin: 0.3rem 0; }
+.price { display: flex; gap: 0.75rem; align-items: baseline; margin: 0.5rem 0; }
+.price s { color: var(--muted); }
+
+.btn {
+  background: var(--primary); color: #fff; border: none; border-radius: 10px;
+  padding: 0.6rem 1.2rem; font-weight: 600; cursor: pointer; transition: opacity 0.2s;
+}
+.btn:hover { opacity: 0.85; }
+.btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+.toolbar { display: flex; gap: 1rem; flex-wrap: wrap; margin: 1.5rem 0; }
+.toolbar input, .toolbar select {
+  padding: 0.6rem 0.9rem; border-radius: 10px; border: 1px solid var(--border);
+  background: var(--surface); color: var(--text); font-size: 1rem;
+}
+.toolbar input { flex: 1; min-width: 220px; }
+
+.empty {
+  grid-column: 1 / -1;
+  text-align: center;
+  color: var(--muted);
+  padding: 2rem 0;
+}
