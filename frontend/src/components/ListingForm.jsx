@@ -54,7 +54,6 @@ const handleSubmit = (e) => {
 
   const newListing = {
     ...formData,
-    id: Date.now(),
     original_price: originalPrice,
     discounted_price: discountedPrice,
     quantity: quantity
