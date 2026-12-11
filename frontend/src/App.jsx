@@ -122,25 +122,31 @@ function App() {
 export default App
 */
 import { BrowserRouter, Routes, Route } from 'react-router-dom'
+import { AuthProvider } from './context/AuthContext'
 import Navbar from './components/Navbar'
 import Footer from './components/Footer'
 import Home from './pages/Home'
 import Chakula from './pages/Chakula'
 import Kazi from './pages/Kazi'
+import Auth from './pages/Auth'
 import './App.css'
 
 function App() {
   return (
     <BrowserRouter>
-      <Navbar />
-      <main className="container">
-        <Routes>
-          <Route path="/" element={<Home />} />
-          <Route path="/chakula" element={<Chakula />} />
-          <Route path="/kazi" element={<Kazi />} />
-        </Routes>
-      </main>
-      <Footer />
+      <AuthProvider>
+        <Navbar />
+        <main className="container">
+          <Routes>
+            <Route path="/" element={<Home />} />
+            <Route path="/chakula" element={<Chakula />} />
+            <Route path="/kazi" element={<Kazi />} />
+            <Route path="/login" element={<Auth mode="login" />} />
+            <Route path="/register" element={<Auth mode="register" />} />
+          </Routes>
+        </main>
+        <Footer />
+      </AuthProvider>
     </BrowserRouter>
   )
 }

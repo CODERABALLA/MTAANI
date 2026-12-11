@@ -1,17 +1,71 @@
 const API_URL = import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000/api'
 
-export async function getListings() {
-  const response = await fetch(`${API_URL}/listings/`)
-  if (!response.ok) throw new Error('Failed to load listings')
-  return response.json()
+function getToken() {
+  try {
+    return JSON.parse(localStorage.getItem('auth'))?.token
+  } catch {
+    return null
+  }
 }
 
-export async function createListing(listing) {
-  const response = await fetch(`${API_URL}/listings/`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(listing),
-  })
-  if (!response.ok) throw new Error('Failed to create listing')
-  return response.json()
+function extractError(data) {
+  if (!data) return ''
+  if (data.detail) return data.detail
+  if (typeof data === 'object') {
+    return Object.entries(data)
+      .map(([field, messages]) => `${field}: ${[].concat(messages).join(' ')}`)
+      .join(' | ')
+  }
+  return String(data)
 }
+
+async function request(path, { method = 'GET', body } = {}) {
+  const headers = { 'Content-Type': 'application/json' }
+  const token = getToken()
+  if (token) headers.Authorization = `Token ${token}`
+
+  const response = await fetch(`${API_URL}${path}`, {
+    method,
+    headers,
+    body: body ? JSON.stringify(body) : undefined,
+  })
+
+  if (response.status === 204) return null
+
+  let data = null
+  try {
+    data = await response.json()
+  } catch {
+    data = null
+  }
+
+  if (response.status === 401) {
+    localStorage.removeItem('auth')
+    throw new Error('Your session expired. Please log in again.')
+  }
+  if (!response.ok) throw new Error(extractError(data) || `Request failed (${response.status})`)
+  return data
+}
+
+
+export const registerUser = (details) => request('/auth/register/', { method: 'POST', body: details })
+export const loginUser = (credentials) => request('/auth/login/', { method: 'POST', body: credentials })
+
+
+export const getListings = () => request('/listings/')
+export const createListing = (listing) => request('/listings/', { method: 'POST', body: listing })
+export const updateListing = (id, listing) => request(`/listings/${id}/`, { method: 'PUT', body: listing })
+export const deleteListing = (id) => request(`/listings/${id}/`, { method: 'DELETE' })
+export const reserveListing = (id, details) => request(`/listings/${id}/reserve/`, { method: 'POST', body: details })
+export const getReservations = () => request('/reservations/')
+export const getReservation = (id) => request(`/reservations/${id}/`)
+export const simulatePayment = (id) => request(`/mpesa/simulate/${id}/`, { method: 'POST' })
+
+
+export const getTasks = () => request('/tasks/')
+export const createTask = (task) => request('/tasks/', { method: 'POST', body: task })
+export const deleteTask = (id) => request(`/tasks/${id}/`, { method: 'DELETE' })
+export const applyToTask = (id) => request(`/tasks/${id}/apply/`, { method: 'POST' })
+export const assignTask = (id, applicantId) =>
+  request(`/tasks/${id}/assign/`, { method: 'POST', body: { applicant: applicantId } })
+export const completeTask = (id) => request(`/tasks/${id}/complete/`, { method: 'POST' })

@@ -372,3 +372,43 @@
   min-height: 90px;
   resize: vertical;
 }
+
+a.btn { display: inline-block; }
+.btn-secondary { background: var(--surface); color: var(--text); border: 1px solid var(--border); }
+.btn-danger { background: #c0392b; color: #fff; }
+.btn-link { background: none; border: none; color: var(--primary); font: inherit; cursor: pointer; }
+.user-chip { color: var(--muted); font-size: 0.9rem; }
+.nav-links { align-items: center; flex-wrap: wrap; }
+
+.card-actions { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 0.75rem; }
+.auth-card { max-width: 440px; margin: 2rem auto; }
+.form-stack { display: grid; gap: 0.75rem; margin: 1rem 0; }
+.form-stack input, .form-stack select {
+  padding: 0.6rem 0.9rem; border-radius: 10px; border: 1px solid var(--border);
+  background: var(--bg); color: var(--text); font-size: 1rem;
+}
+
+.status {
+  display: inline-block; padding: 0.15rem 0.7rem; border-radius: 999px; font-size: 0.8rem;
+  font-weight: 600; text-transform: capitalize; border: 1px solid var(--border);
+}
+.status-open, .status-paid { color: var(--primary); }
+.status-assigned, .status-pending { color: #b7791f; }
+.status-done { color: var(--muted); }
+.status-failed { color: #c0392b; }
+
+.modal-backdrop {
+  position: fixed; inset: 0; background: rgba(0, 0, 0, 0.5); z-index: 50;
+  display: flex; align-items: center; justify-content: center; padding: 1rem;
+}
+.modal {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+  padding: 1.5rem; width: 100%; max-width: 440px;
+}
+
+.table-wrap { overflow-x: auto; }
+.table { width: 100%; border-collapse: collapse; }
+.table th, .table td { text-align: left; padding: 0.6rem 0.75rem; border-bottom: 1px solid var(--border); }
+
+.applicants { list-style: none; padding: 0; margin: 0.5rem 0; }
+.applicants li { display: flex; justify-content: space-between; align-items: center; padding: 0.3rem 0; }

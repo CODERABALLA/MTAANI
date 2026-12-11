@@ -1,163 +1,99 @@
 import { useState } from 'react'
 
-function ListingForm({ onAdd }) {
-
-  const [formData, setFormData] = useState({
-    title: '',
-    vendor: '',
-    area: '',
-    category: '',
-    original_price: '',
-    discounted_price: '',
-    quantity: '',
-    pickup_until: ''
-  })
-
-  const [error, setError] = useState('')
-
-
-
-const handleChange = (e) => {
-  const { name, value } = e.target
-
-  setFormData({
-    ...formData,
-    [name]: value
-  })
+const EMPTY = {
+  title: '', vendor: '', area: '', category: '',
+  original_price: '', discounted_price: '', quantity: '', pickup_until: '',
 }
 
-const handleSubmit = (e) => {
-  e.preventDefault()
+function toForm(listing) {
+  return {
+    title: listing.title,
+    vendor: listing.vendor,
+    area: listing.area,
+    category: listing.category,
+    original_price: String(listing.original_price),
+    discounted_price: String(listing.discounted_price),
+    quantity: String(listing.quantity),
+    pickup_until: listing.pickup_until,
+  }
+}
 
-  const emptyField = Object.values(formData).some(
-    (value) => value.trim() === ''
+function ListingForm({ onSubmit, initialData, defaultVendor = '' }) {
+  const isEditing = Boolean(initialData)
+  const [formData, setFormData] = useState(
+    isEditing ? toForm(initialData) : { ...EMPTY, vendor: defaultVendor }
   )
+  const [error, setError] = useState('')
+  const [busy, setBusy] = useState(false)
 
-  if (emptyField) {
-    setError('Please fill in all fields.')
-    return
+  const handleChange = (e) => {
+    const { name, value } = e.target
+    setFormData({ ...formData, [name]: value })
   }
 
-  const originalPrice = Number(formData.original_price)
-  const discountedPrice = Number(formData.discounted_price)
-  const quantity = Number(formData.quantity)
+  const handleSubmit = async (e) => {
+    e.preventDefault()
 
-  if (discountedPrice >= originalPrice) {
-    setError('Discounted price must be lower than original price.')
-    return
+    if (Object.values(formData).some((value) => String(value).trim() === '')) {
+      setError('Please fill in all fields.')
+      return
+    }
+
+    const original_price = Number(formData.original_price)
+    const discounted_price = Number(formData.discounted_price)
+    const quantity = Number(formData.quantity)
+
+    if (discounted_price >= original_price) {
+      setError('Discounted price must be lower than original price.')
+      return
+    }
+    if (!Number.isInteger(quantity) || quantity < 1) {
+      setError('Quantity must be a whole number of at least 1.')
+      return
+    }
+
+    setBusy(true)
+    try {
+      await onSubmit({ ...formData, original_price, discounted_price, quantity })
+      setError('')
+      if (!isEditing) setFormData({ ...EMPTY, vendor: defaultVendor })
+    } catch (err) {
+      setError(err.message)
+    } finally {
+      setBusy(false)
+    }
   }
 
-  if (quantity < 1) {
-    setError('Quantity must be at least 1.')
-    return
-  }
+  return (
+    <form className="listing-form" onSubmit={handleSubmit}>
+      <h2>{isEditing ? 'Edit Listing' : 'Post a Food Listing'}</h2>
 
-  const newListing = {
-    ...formData,
-    original_price: originalPrice,
-    discounted_price: discountedPrice,
-    quantity: quantity
-  }
+      {error && <p className="form-error">{error}</p>}
 
-  onAdd(newListing)
+      <div className="form-grid">
+        <input type="text" name="title" placeholder="Food name" value={formData.title} onChange={handleChange} />
+        <input type="text" name="vendor" placeholder="Vendor name" value={formData.vendor} onChange={handleChange} />
+        <input type="text" name="area" placeholder="Location / Area" value={formData.area} onChange={handleChange} />
 
-  setError('')
+        <select name="category" value={formData.category} onChange={handleChange}>
+          <option value="">Select category</option>
+          <option value="Meals">Meals</option>
+          <option value="Bakery">Bakery</option>
+          <option value="Snacks">Snacks</option>
+          <option value="Drinks">Drinks</option>
+        </select>
 
-  setFormData({
-    title: '',
-    vendor: '',
-    area: '',
-    category: '',
-    original_price: '',
-    discounted_price: '',
-    quantity: '',
-    pickup_until: ''
-  })
+        <input type="number" name="original_price" placeholder="Original price (KSh)" value={formData.original_price} onChange={handleChange} />
+        <input type="number" name="discounted_price" placeholder="Discounted price (KSh)" value={formData.discounted_price} onChange={handleChange} />
+        <input type="number" name="quantity" placeholder="Available quantity" value={formData.quantity} onChange={handleChange} />
+        <input type="text" name="pickup_until" placeholder="Pickup deadline (e.g. 8:00 PM)" value={formData.pickup_until} onChange={handleChange} />
+      </div>
+
+      <button type="submit" className="btn" disabled={busy}>
+        {busy ? 'Saving...' : isEditing ? 'Save Changes' : 'Publish Listing'}
+      </button>
+    </form>
+  )
 }
-return (
-  <form className="listing-form" onSubmit={handleSubmit}>
 
-    <h2>Post a Food Listing</h2>
-
-    {error && <p className="form-error">{error}</p>}
-
-    <div className="form-grid">
-
-      <input
-        type="text"
-        name="title"
-        placeholder="Food name"
-        value={formData.title}
-        onChange={handleChange}
-      />
-
-      <input
-        type="text"
-        name="vendor"
-        placeholder="Vendor name"
-        value={formData.vendor}
-        onChange={handleChange}
-      />
-
-      <input
-        type="text"
-        name="area"
-        placeholder="Location / Area"
-        value={formData.area}
-        onChange={handleChange}
-      />
-
-      <select
-        name="category"
-        value={formData.category}
-        onChange={handleChange}
-      >
-        <option value="">Select category</option>
-        <option value="Meals">Meals</option>
-        <option value="Bakery">Bakery</option>
-        <option value="Snacks">Snacks</option>
-        <option value="Drinks">Drinks</option>
-      </select>
-
-      <input
-        type="number"
-        name="original_price"
-        placeholder="Original price (KSh)"
-        value={formData.original_price}
-        onChange={handleChange}
-      />
-
-      <input
-        type="number"
-        name="discounted_price"
-        placeholder="Discounted price (KSh)"
-        value={formData.discounted_price}
-        onChange={handleChange}
-      />
-
-      <input
-        type="number"
-        name="quantity"
-        placeholder="Available quantity"
-        value={formData.quantity}
-        onChange={handleChange}
-      />
-
-      <input
-        type="text"
-        name="pickup_until"
-        placeholder="Pickup deadline (e.g. 8:00 PM)"
-        value={formData.pickup_until}
-        onChange={handleChange}
-      />
-
-    </div>
-
-    <button type="submit" className="btn">
-      Publish Listing
-    </button>
-
-  </form>
-)
-}
 export default ListingForm

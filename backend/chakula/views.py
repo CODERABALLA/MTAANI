@@ -1,58 +1,51 @@
-from django.shortcuts import render
-from rest_framework.decorators import api_view
-from rest_framework.response import Response
 from rest_framework import status
-from django.shortcuts import get_object_or_404
+from rest_framework.decorators import api_view, permission_classes
+from rest_framework.permissions import IsAuthenticatedOrReadOnly
+from rest_framework.response import Response
+
+from accounts.utils import get_role
 
 from .models import Listing
 from .serializers import ListingSerializer
 
-# Create your views here.
-@api_view(['GET', 'POST'])
-def listing_list(request):
 
+@api_view(['GET', 'POST'])
+@permission_classes([IsAuthenticatedOrReadOnly])
+def listing_list(request):
     if request.method == 'GET':
-        listings = Listing.objects.all()
-        serializer = ListingSerializer(listings, many=True)
+        serializer = ListingSerializer(Listing.objects.all(), many=True)
         return Response(serializer.data)
 
-    elif request.method == 'POST':
-        serializer = ListingSerializer(data=request.data)
+    if get_role(request.user) != 'vendor':
+        return Response({'detail': 'Only vendors can post listings.'}, status=status.HTTP_403_FORBIDDEN)
 
-        if serializer.is_valid():
-            serializer.save()
-            return Response(
-                serializer.data,
-                status=status.HTTP_201_CREATED
-            )
-
-        return Response(
-            serializer.errors,
-            status=status.HTTP_400_BAD_REQUEST
-        )
+    serializer = ListingSerializer(data=request.data)
+    if serializer.is_valid():
+        serializer.save(owner=request.user)
+        return Response(serializer.data, status=status.HTTP_201_CREATED)
+    return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
 
 @api_view(['GET', 'PUT', 'DELETE'])
+@permission_classes([IsAuthenticatedOrReadOnly])
 def listing_detail(request, pk):
-
-    listing = get_object_or_404(Listing, pk=pk)
+    try:
+        listing = Listing.objects.get(pk=pk)
+    except Listing.DoesNotExist:
+        return Response({'detail': 'Listing not found.'}, status=status.HTTP_404_NOT_FOUND)
 
     if request.method == 'GET':
-        serializer = ListingSerializer(listing)
-        return Response(serializer.data)
+        return Response(ListingSerializer(listing).data)
 
-    elif request.method == 'PUT':
-        serializer = ListingSerializer(listing, data=request.data)
+    if listing.owner != request.user:
+        return Response({'detail': 'You can only change your own listings.'}, status=status.HTTP_403_FORBIDDEN)
 
+    if request.method == 'PUT':
+        serializer = ListingSerializer(listing, data=request.data, partial=True)
         if serializer.is_valid():
             serializer.save()
             return Response(serializer.data)
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
-        return Response(
-            serializer.errors,
-            status=status.HTTP_400_BAD_REQUEST
-        )
-
-    elif request.method == 'DELETE':
-        listing.delete()
-        return Response(status=status.HTTP_204_NO_CONTENT)
+    listing.delete()
+    return Response(status=status.HTTP_204_NO_CONTENT)
