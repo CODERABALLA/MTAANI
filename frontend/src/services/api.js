@@ -62,10 +62,37 @@ export const getReservation = (id) => request(`/reservations/${id}/`)
 export const simulatePayment = (id) => request(`/mpesa/simulate/${id}/`, { method: 'POST' })
 
 
-export const getTasks = () => request('/tasks/')
-export const createTask = (task) => request('/tasks/', { method: 'POST', body: task })
-export const deleteTask = (id) => request(`/tasks/${id}/`, { method: 'DELETE' })
-export const applyToTask = (id) => request(`/tasks/${id}/apply/`, { method: 'POST' })
+export const getTasks = (params = {}) => {
+  const query = new URLSearchParams()
+
+  if (params.category) query.set('category', params.category)
+  if (params.status) query.set('status', params.status)
+  if (params.search) query.set('search', params.search)
+
+  const suffix = query.toString() ? `?${query.toString()}` : ''
+  return request(`/tasks/${suffix}`)
+}
+
+export const createTask = (task) =>
+  request('/tasks/', { method: 'POST', body: task })
+
+export const deleteTask = (id) =>
+  request(`/tasks/${id}/`, { method: 'DELETE' })
+
+export const applyToTask = (id) =>
+  request(`/tasks/${id}/apply/`, { method: 'POST' })
+
+export const withdrawFromTask = (id) =>
+  request(`/tasks/${id}/withdraw/`, { method: 'POST' })
+
+export const getTaskApplicants = (id) =>
+  request(`/tasks/${id}/applicants/`)
+
 export const assignTask = (id, applicantId) =>
-  request(`/tasks/${id}/assign/`, { method: 'POST', body: { applicant: applicantId } })
-export const completeTask = (id) => request(`/tasks/${id}/complete/`, { method: 'POST' })
+  request(`/tasks/${id}/assign/`, {
+    method: 'POST',
+    body: { applicant_id: applicantId },
+  })
+
+export const completeTask = (id) =>
+  request(`/tasks/${id}/complete/`, { method: 'POST' })

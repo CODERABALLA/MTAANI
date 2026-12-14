@@ -2,7 +2,7 @@ import { useState } from 'react'
 
 const EMPTY = {
   title: '', vendor: '', area: '', category: '',
-  original_price: '', discounted_price: '', quantity: '', pickup_until: '',
+  original_price: '', discounted_price: '', quantity: '', pickup_until: '',image_url: '',
 }
 
 function toForm(listing) {
@@ -15,6 +15,7 @@ function toForm(listing) {
     discounted_price: String(listing.discounted_price),
     quantity: String(listing.quantity),
     pickup_until: listing.pickup_until,
+    image_url: listing.image_url || '',
   }
 }
 
@@ -34,7 +35,8 @@ function ListingForm({ onSubmit, initialData, defaultVendor = '' }) {
   const handleSubmit = async (e) => {
     e.preventDefault()
 
-    if (Object.values(formData).some((value) => String(value).trim() === '')) {
+        const required = Object.entries(formData).filter(([key]) => key !== 'image_url')
+    if (required.some(([, value]) => String(value).trim() === '')) {
       setError('Please fill in all fields.')
       return
     }
@@ -87,6 +89,7 @@ function ListingForm({ onSubmit, initialData, defaultVendor = '' }) {
         <input type="number" name="discounted_price" placeholder="Discounted price (KSh)" value={formData.discounted_price} onChange={handleChange} />
         <input type="number" name="quantity" placeholder="Available quantity" value={formData.quantity} onChange={handleChange} />
         <input type="text" name="pickup_until" placeholder="Pickup deadline (e.g. 8:00 PM)" value={formData.pickup_until} onChange={handleChange} />
+        <input type="url" name="image_url" placeholder="Image link (optional, https://...)" value={formData.image_url} onChange={handleChange} />
       </div>
 
       <button type="submit" className="btn" disabled={busy}>

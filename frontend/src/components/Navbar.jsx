@@ -33,8 +33,8 @@ function Navbar() {
           </>
         )}
 
-        <button className="theme-toggle" onClick={toggleTheme} aria-label="Toggle dark mode">
-          {theme === 'light' ? '🌙' : '☀️'}
+        <button className="theme-toggle" onClick={toggleTheme} >
+          {theme === 'light' ? 'Dark mode' : 'Light mode'}
         </button>
       </div>
     </nav>

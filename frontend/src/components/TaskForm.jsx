@@ -1,34 +1,35 @@
+
 import { useState } from 'react'
 
-function TaskForm({ onAdd }) {
+function TaskForm({ onAdd, category }) {
   const [formData, setFormData] = useState({
     title: '',
-    poster: '',
     area: '',
-    category: '',
     pay: '',
-    description: ''
+    description: '',
   })
 
   const [error, setError] = useState('')
+  const [saving, setSaving] = useState(false)
 
   const handleChange = (e) => {
     const { name, value } = e.target
-
-    setFormData({
-      ...formData,
-      [name]: value
-    })
+    setFormData((previous) => ({
+      ...previous,
+      [name]: value,
+    }))
   }
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault()
+    setError('')
 
-    const emptyField = Object.values(formData).some(
-      (value) => value.trim() === ''
-    )
-
-    if (emptyField) {
+    if (
+      !formData.title.trim() ||
+      !formData.area.trim() ||
+      !formData.description.trim() ||
+      !formData.pay
+    ) {
       setError('Please fill in all fields.')
       return
     }
@@ -36,35 +37,37 @@ function TaskForm({ onAdd }) {
     const pay = Number(formData.pay)
 
     if (!Number.isFinite(pay) || pay <= 0) {
-      setError('Payment must be greater than 0.')
+      setError('Payment must be greater than zero.')
       return
     }
 
-    const newTask = {
-      ...formData,
-      id: Date.now(),
-      pay: pay,
-      status: 'open',
-      applicants: 0
+    setSaving(true)
+
+    try {
+      await onAdd({
+        title: formData.title.trim(),
+        description: formData.description.trim(),
+        area: formData.area.trim(),
+        category,
+        pay,
+      })
+
+      setFormData({
+        title: '',
+        area: '',
+        pay: '',
+        description: '',
+      })
+    } catch (err) {
+      setError(err.message || 'Could not publish the task.')
+    } finally {
+      setSaving(false)
     }
-
-    onAdd(newTask)
-
-    setError('')
-
-    setFormData({
-      title: '',
-      poster: '',
-      area: '',
-      category: '',
-      pay: '',
-      description: ''
-    })
   }
 
   return (
     <form className="listing-form" onSubmit={handleSubmit}>
-      <h2>Post a Task</h2>
+      <h2>Post a {category} Task</h2>
 
       {error && <p className="form-error">{error}</p>}
 
@@ -75,14 +78,7 @@ function TaskForm({ onAdd }) {
           placeholder="Task title"
           value={formData.title}
           onChange={handleChange}
-        />
-
-        <input
-          type="text"
-          name="poster"
-          placeholder="Your name"
-          value={formData.poster}
-          onChange={handleChange}
+          required
         />
 
         <input
@@ -91,27 +87,18 @@ function TaskForm({ onAdd }) {
           placeholder="Location / Area"
           value={formData.area}
           onChange={handleChange}
+          required
         />
-
-        <select
-          name="category"
-          value={formData.category}
-          onChange={handleChange}
-        >
-          <option value="">Select category</option>
-          <option value="Errands">Errands</option>
-          <option value="Tutoring">Tutoring</option>
-          <option value="Cleaning">Cleaning</option>
-          <option value="Delivery">Delivery</option>
-          <option value="Repairs">Repairs</option>
-        </select>
 
         <input
           type="number"
           name="pay"
           placeholder="Payment amount (KSh)"
+          min="0.01"
+          step="0.01"
           value={formData.pay}
           onChange={handleChange}
+          required
         />
 
         <textarea
@@ -119,11 +106,12 @@ function TaskForm({ onAdd }) {
           placeholder="Describe the task"
           value={formData.description}
           onChange={handleChange}
+          required
         />
       </div>
 
-      <button type="submit" className="btn">
-        Publish Task
+      <button type="submit" className="btn" disabled={saving}>
+        {saving ? 'Publishing...' : 'Publish Task'}
       </button>
     </form>
   )
