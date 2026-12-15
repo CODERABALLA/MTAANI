@@ -1,3 +1,4 @@
+
 const API_URL = import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000/api'
 
 function getToken() {
@@ -11,28 +12,44 @@ function getToken() {
 function extractError(data) {
   if (!data) return ''
   if (data.detail) return data.detail
+
   if (typeof data === 'object') {
     return Object.entries(data)
       .map(([field, messages]) => `${field}: ${[].concat(messages).join(' ')}`)
       .join(' | ')
   }
+
   return String(data)
 }
 
 async function request(path, { method = 'GET', body } = {}) {
-  const headers = { 'Content-Type': 'application/json' }
+  const isFormData = body instanceof FormData
+
+  const headers = {}
+
+  if (!isFormData) {
+    headers['Content-Type'] = 'application/json'
+  }
+
   const token = getToken()
-  if (token) headers.Authorization = `Token ${token}`
+  if (token) {
+    headers.Authorization = `Token ${token}`
+  }
 
   const response = await fetch(`${API_URL}${path}`, {
     method,
     headers,
-    body: body ? JSON.stringify(body) : undefined,
+    body: body
+      ? isFormData
+        ? body
+        : JSON.stringify(body)
+      : undefined,
   })
 
   if (response.status === 204) return null
 
   let data = null
+
   try {
     data = await response.json()
   } catch {
@@ -43,25 +60,48 @@ async function request(path, { method = 'GET', body } = {}) {
     localStorage.removeItem('auth')
     throw new Error('Your session expired. Please log in again.')
   }
-  if (!response.ok) throw new Error(extractError(data) || `Request failed (${response.status})`)
+
+  if (!response.ok) {
+    throw new Error(
+      extractError(data) || `Request failed (${response.status})`
+    )
+  }
+
   return data
 }
 
+// Authentication
+export const registerUser = (details) =>
+  request('/auth/register/', { method: 'POST', body: details })
 
-export const registerUser = (details) => request('/auth/register/', { method: 'POST', body: details })
-export const loginUser = (credentials) => request('/auth/login/', { method: 'POST', body: credentials })
+export const loginUser = (credentials) =>
+  request('/auth/login/', { method: 'POST', body: credentials })
 
-
+// Chakula Rescue
 export const getListings = () => request('/listings/')
-export const createListing = (listing) => request('/listings/', { method: 'POST', body: listing })
-export const updateListing = (id, listing) => request(`/listings/${id}/`, { method: 'PUT', body: listing })
-export const deleteListing = (id) => request(`/listings/${id}/`, { method: 'DELETE' })
-export const reserveListing = (id, details) => request(`/listings/${id}/reserve/`, { method: 'POST', body: details })
+
+export const createListing = (listing) =>
+  request('/listings/', { method: 'POST', body: listing })
+
+export const updateListing = (id, listing) =>
+  request(`/listings/${id}/`, { method: 'PUT', body: listing })
+
+export const deleteListing = (id) =>
+  request(`/listings/${id}/`, { method: 'DELETE' })
+
+export const reserveListing = (id, details) =>
+  request(`/listings/${id}/reserve/`, { method: 'POST', body: details })
+export const payReservation = (id) =>
+  request(`/reservations/${id}/pay/`, { method: 'POST' })
 export const getReservations = () => request('/reservations/')
-export const getReservation = (id) => request(`/reservations/${id}/`)
-export const simulatePayment = (id) => request(`/mpesa/simulate/${id}/`, { method: 'POST' })
 
+export const getReservation = (id) =>
+  request(`/reservations/${id}/`)
 
+export const simulatePayment = (id) =>
+  request(`/mpesa/simulate/${id}/`, { method: 'POST' })
+
+// Kazi Micro-Gigs
 export const getTasks = (params = {}) => {
   const query = new URLSearchParams()
 
@@ -70,6 +110,7 @@ export const getTasks = (params = {}) => {
   if (params.search) query.set('search', params.search)
 
   const suffix = query.toString() ? `?${query.toString()}` : ''
+
   return request(`/tasks/${suffix}`)
 }
 

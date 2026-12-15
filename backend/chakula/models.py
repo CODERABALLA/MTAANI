@@ -1,4 +1,3 @@
-
 from django.conf import settings
 from django.db import models
 
@@ -27,6 +26,11 @@ class Listing(models.Model):
     quantity = models.PositiveIntegerField()
     pickup_until = models.CharField(max_length=50)
     image_url = models.URLField(max_length=500, blank=True)
+    image = models.ImageField(
+        upload_to='food_listings/',
+        blank=True,
+        null=True
+    )
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
@@ -63,6 +67,8 @@ class Reservation(models.Model):
     )
     pickup_code = models.CharField(max_length=12, blank=True)
     mpesa_receipt = models.CharField(max_length=50, blank=True)
+    checkout_request_id = models.CharField(max_length=100, blank=True, default='')
+    merchant_request_id = models.CharField(max_length=100, blank=True, default='')
     created_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
